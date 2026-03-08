@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Sargento GC</title>
+<meta name="theme-color" content="#186b30">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sargento GC">
+<meta name="description" content="Plan de estudio Ascenso Sargento GC">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef7f0;--surface:#ffffff;--surface2:#e4f2e6;--border:#bee8c4;--border2:#8ecf97;
+  --accent:#186b30;--accent-dim:rgba(24,107,48,.10);
+  --accent2:#0f4f22;
+  --gold:#92400e;--gold-dim:rgba(146,64,14,.11);
+  --silver:#374151;--silver-dim:rgba(55,65,81,.10);
+  --bronze:#78350f;--bronze-dim:rgba(120,53,15,.10);
+  --red:#991b1b;--red-dim:rgba(153,27,27,.10);
+  --blue:#1e40af;--blue-dim:rgba(30,64,175,.10);
+  --text:#0a2310;--text2:#1d6133;--text3:#4a8a5a;
+  --nav:68px;--hdr:52px;--r:12px;
+  --fh:'Rajdhani','Arial Narrow',sans-serif;
+  --fb:'Barlow',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);font-size:14px;line-height:1.5}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:500px;margin:0 auto}
+.hdr{height:var(--hdr);background:linear-gradient(135deg,#186b30 0%,#1f8a3d 100%);
+  border-bottom:2px solid #0f4f22;display:flex;align-items:center;padding:0 14px;gap:10px;
+  flex-shrink:0;z-index:10;box-shadow:0 2px 12px rgba(24,107,48,.25)}
+.hdr-title{font-family:var(--fh);font-size:19px;font-weight:700;letter-spacing:2px;color:#fff;flex:1;text-transform:uppercase}
+.hdr-sub{font-size:10px;color:rgba(255,255,255,.7);letter-spacing:.5px;text-align:right}
+.hdr-btn{background:none;border:none;color:rgba(255,255,255,.8);font-size:19px;cursor:pointer;padding:6px;border-radius:8px}
+.content{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.tab{display:none;padding-bottom:16px;animation:fadeIn .18s ease}
+.tab.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.nav{height:var(--nav);background:#fff;border-top:2px solid var(--border2);display:flex;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom)}
+.nbtn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:none;border:none;color:var(--text3);cursor:pointer;gap:3px;padding:8px 2px;position:relative;transition:color .2s;font-family:var(--fb)}
+.nbtn::before{content:'';position:absolute;top:0;left:15%;right:15%;height:2px;background:var(--accent);border-radius:0 0 3px 3px;opacity:0;transition:opacity .2s}
+.nbtn.active{color:var(--accent)}.nbtn.active::before{opacity:1}
+.ni{font-size:19px;line-height:1}.nl{font-size:10px;font-weight:600;letter-spacing:.8px;text-transform:uppercase}
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:15px;margin:8px 13px;box-shadow:0 1px 4px rgba(24,107,48,.06)}
+.card-accent{border-left:3px solid var(--accent)}.card-gold{border-left:3px solid var(--gold)}
+.card-silver{border-left:3px solid var(--silver)}.card-bronze{border-left:3px solid var(--bronze)}
+.card-red{border-left:3px solid var(--red)}.card-blue{border-left:3px solid var(--blue)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.4px}
+.bg-gold{background:var(--gold-dim);color:var(--gold)}.bg-silver{background:var(--silver-dim);color:var(--silver)}
+.bg-bronze{background:var(--bronze-dim);color:var(--bronze)}.bg-accent{background:var(--accent-dim);color:var(--accent)}
+.bg-red{background:var(--red-dim);color:var(--red)}.bg-blue{background:var(--blue-dim);color:var(--blue)}
+.bg-muted{background:#e4f2e6;color:var(--text3)}
+.sec-title{font-family:var(--fh);font-size:12px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent2);padding:12px 14px 5px}
+.stat{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--text2)}
+.stat b{color:var(--text);font-weight:600}
+.pbar{height:5px;background:#c8e6cc;border-radius:3px;overflow:hidden;margin:5px 0}
+.pbar-fill{height:100%;border-radius:3px;transition:width .5s ease}
+.div{height:1px;background:var(--border);margin:0 14px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;border:none;font-family:var(--fb);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:active{opacity:.85}
+.btn-outline{background:none;border:1px solid var(--border2);color:var(--text2)}.btn-outline:active{background:var(--surface2)}
+.btn-sm{padding:5px 12px;font-size:12px}.btn-full{width:100%;justify-content:center}
+.btn-danger{background:var(--red-dim);color:var(--red);border:1px solid var(--red-dim)}
+input[type=text],input[type=date],input[type=number]{background:#f2fbf4;border:1px solid var(--border2);border-radius:8px;color:#0a2310;font-family:var(--fb);font-size:14px;padding:9px 12px;width:100%;outline:none;transition:border .2s;-webkit-appearance:none}
+input:focus{border-color:var(--accent)}
+input[type=number]{text-align:center;max-width:90px}
+label{font-size:12px;color:var(--text2);display:block;margin-bottom:5px;font-weight:500}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:#fff;border-radius:16px 16px 0 0;padding:20px;width:100%;max-width:500px;border-top:3px solid var(--accent);transform:translateY(30px);transition:transform .25s;max-height:80dvh;overflow-y:auto}
+.overlay.open .modal{transform:none}
+.modal-title{font-family:var(--fh);font-size:18px;font-weight:700;letter-spacing:1px;margin-bottom:16px;display:flex;align-items:center;gap:10px;color:var(--text)}
+.modal-row{margin-bottom:14px}
+.modal-actions{display:flex;gap:10px;margin-top:18px}
+
+/* HOY */
+.hoy-hero{background:linear-gradient(135deg,#186b30 0%,#1f8a3d 50%,#147028 100%);border-radius:var(--r);margin:10px 13px;padding:16px;position:relative;overflow:hidden;box-shadow:0 4px 16px rgba(24,107,48,.22)}
+.hoy-hero::before{content:'';position:absolute;top:-30px;right:-30px;width:110px;height:110px;background:rgba(255,255,255,.08);border-radius:50%;filter:blur(30px)}
+.hoy-date{font-family:var(--fh);font-size:13px;letter-spacing:2px;color:rgba(255,255,255,.75);text-transform:uppercase;margin-bottom:5px}
+.hoy-status{font-family:var(--fh);font-size:23px;font-weight:700;color:#fff;line-height:1.15;margin-bottom:5px}
+.hoy-day{font-size:13px;color:rgba(255,255,255,.85)}
+.theme-focus{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:9px;padding:12px;margin-top:12px}
+.theme-focus-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.7);margin-bottom:3px}
+.theme-focus-name{font-family:var(--fh);font-size:15px;font-weight:700;color:#fff;margin-bottom:3px}
+.theme-focus-meta{font-size:11px;color:rgba(255,255,255,.8)}
+.carga-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:6px 13px}
+.carga-item{background:#fff;border:1px solid var(--border);border-radius:10px;padding:11px 10px;box-shadow:0 1px 3px rgba(24,107,48,.06)}
+.carga-letter{font-family:var(--fh);font-size:22px;font-weight:700;color:var(--accent);line-height:1}
+.carga-time{font-size:11px;color:var(--accent);font-weight:700;margin:2px 0 1px}
+.carga-title{font-size:12px;font-weight:600;color:var(--text);line-height:1.2;margin-bottom:2px}
+.carga-desc{font-size:11px;color:var(--text2);line-height:1.3}
+.countdown-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 13px}
+.countdown-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:12px;text-align:center;box-shadow:0 1px 4px rgba(24,107,48,.07)}
+.countdown-num{font-family:var(--fh);font-size:32px;font-weight:700;line-height:1;margin-bottom:2px}
+.countdown-label{font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase}
+
+/* PLAN */
+.fase-card{margin:0 13px 8px;border-radius:var(--r);overflow:hidden;border:1px solid var(--border);background:#fff;box-shadow:0 1px 4px rgba(24,107,48,.06)}
+.fase-head{display:flex;align-items:center;gap:10px;padding:12px 13px;cursor:pointer}
+.fase-name{font-family:var(--fh);font-size:15px;font-weight:700;color:#0a2310;letter-spacing:.5px}
+.fase-dates{font-size:11px;color:var(--text3);margin-top:2px}
+.fase-body{display:none;border-top:1px solid var(--border)}
+.fase-card.open .fase-body{display:block}
+.fase-chevron{color:var(--text3);font-size:14px;transition:transform .2s;margin-left:auto;flex-shrink:0}
+.fase-card.open .fase-chevron{transform:rotate(90deg)}
+.fase-obj{font-size:12px;color:var(--text2);padding:8px 13px;line-height:1.5;border-bottom:1px solid var(--border)}
+.tema-check-list{padding:8px 13px 12px;display:flex;flex-direction:column;gap:6px}
+.tema-check-row{display:flex;align-items:center;gap:9px;padding:8px 10px;background:#f2fbf4;border-radius:8px;border:1px solid var(--border);cursor:pointer;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.tema-check-row.done{background:#e4f2e6;border-color:var(--border2)}
+.tck{width:22px;height:22px;border-radius:5px;border:2px solid var(--border2);background:#fff;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;transition:all .2s;color:transparent}
+.tck.done{background:var(--accent);border-color:var(--accent);color:#fff}
+.tck-info{flex:1;min-width:0}
+.tck-name{font-size:12px;font-weight:600;color:var(--text);line-height:1.2}
+.tck-meta{font-size:10px;color:var(--text3);margin-top:1px}
+.cp-item{display:flex;align-items:flex-start;gap:10px;padding:10px;background:#f2fbf4;border-radius:9px;border:1px solid var(--border)}
+.cp-check{width:26px;height:26px;border-radius:6px;border:2px solid var(--border2);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;transition:all .2s;color:transparent}
+.cp-check.done{background:var(--accent);border-color:var(--accent);color:#fff}
+.cp-info{flex:1}
+.cp-date{font-family:var(--fh);font-size:12px;font-weight:600;color:var(--accent);letter-spacing:.5px;margin-bottom:2px}
+.cp-text{font-size:12px;color:var(--text2);line-height:1.4}
+.sim-item{padding:12px;background:#f2fbf4;border-radius:9px;border:1px solid var(--border);margin-bottom:7px}
+.sim-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sim-name{font-family:var(--fh);font-size:15px;font-weight:700;color:var(--text)}
+.sim-when{font-size:11px;color:var(--text3)}
+.sim-obj{font-size:11px;color:var(--text2);margin-bottom:9px;line-height:1.4}
+.sim-inputs{display:flex;gap:8px;align-items:flex-end}
+.sim-input-group{flex:1}
+.sim-input-label{font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+
+/* PROGRESO */
+.prog-hero{background:linear-gradient(135deg,#186b30 0%,#1f8a3d 100%);border-radius:var(--r);margin:10px 13px;padding:20px;text-align:center;box-shadow:0 4px 16px rgba(24,107,48,.20)}
+.prog-num{font-family:var(--fh);font-size:64px;font-weight:700;line-height:1;color:#fff}
+.prog-label{font-size:12px;color:rgba(255,255,255,.75);letter-spacing:1.5px;text-transform:uppercase;margin-top:4px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 13px;margin-bottom:4px}
+.stat-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:12px;box-shadow:0 1px 4px rgba(24,107,48,.06)}
+.stat-card-num{font-family:var(--fh);font-size:28px;font-weight:700;color:var(--text);margin-bottom:2px}
+.stat-card-label{font-size:11px;color:var(--text3)}
+.proj-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)}
+.proj-row:last-child{border-bottom:none}
+.proj-esc{font-size:13px;font-weight:600;color:var(--text)}
+.proj-nota{font-family:var(--fh);font-size:18px;font-weight:700}
+.proj-desc{font-size:11px;color:var(--text3)}
+.fase-prog-row{padding:8px 0;border-bottom:1px solid var(--border)}
+.fase-prog-row:last-child{border-bottom:none}
+
+/* TEMARIO & REGLAS */
+.filter-bar{display:flex;gap:7px;padding:8px 13px;overflow-x:auto;scrollbar-width:none}
+.filter-bar::-webkit-scrollbar{display:none}
+.fbtn{padding:5px 13px;border-radius:20px;border:1px solid var(--border2);background:#fff;color:var(--accent);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .2s;font-family:var(--fb)}
+.fbtn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.tema-card{margin:0 13px 7px;background:#fff;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:0 1px 4px rgba(24,107,48,.05)}
+.tema-head{display:flex;align-items:center;gap:10px;padding:11px;cursor:pointer}
+.tema-num{font-family:var(--fh);font-size:20px;font-weight:700;color:var(--accent);width:28px;flex-shrink:0;text-align:center}
+.tema-main{flex:1;min-width:0}
+.tema-name{font-size:13px;font-weight:600;color:#0a2310;line-height:1.3;margin-bottom:4px}
+.tema-badges{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.tema-chevron{color:var(--text3);font-size:14px;transition:transform .2s;flex-shrink:0}
+.tema-card.expanded .tema-chevron{transform:rotate(90deg)}
+.tema-body{display:none;padding:0 12px 12px;border-top:1px solid var(--border);background:#fafffe}
+.tema-card.expanded .tema-body{display:block}
+.tema-stats{display:flex;gap:12px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--border);margin-bottom:8px}
+.tema-info-row{margin-bottom:7px}
+.tema-info-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:2px}
+.tema-info-val{font-size:13px;color:var(--text2);line-height:1.4}
+.pag-edit-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);margin-bottom:8px}
+.pag-edit-row label{margin:0;white-space:nowrap}
+.pag-edit-row input{max-width:72px;padding:5px 8px;font-size:13px;width:72px}
+.ratio-display{font-size:12px;color:var(--text3);flex:1;text-align:right}
+.regla-item{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+.regla-item:last-child{border-bottom:none}
+.regla-num{font-family:var(--fh);font-size:24px;font-weight:700;color:var(--accent);width:28px;flex-shrink:0;line-height:1.2}
+.regla-content{flex:1}
+.regla-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}
+.regla-desc{font-size:12px;color:var(--text2);line-height:1.5}
+.repaso-item{display:flex;gap:10px;padding:9px;background:#f2fbf4;border-radius:9px;border:1px solid var(--border);margin-bottom:6px}
+.repaso-key{font-family:var(--fh);font-size:14px;font-weight:700;color:var(--accent);width:34px;flex-shrink:0}
+.repaso-when{font-size:12px;font-weight:600;color:var(--text);margin-bottom:1px}
+.repaso-what{font-size:11px;color:var(--text2);line-height:1.4}
+
+.notif{position:fixed;top:60px;left:50%;transform:translateX(-50%);max-width:calc(100% - 26px);background:var(--accent);border-radius:10px;padding:9px 16px;font-size:13px;color:#fff;z-index:300;animation:notifIn .2s ease;pointer-events:none;text-align:center;box-shadow:0 4px 20px rgba(24,107,48,.35)}
+@keyframes notifIn{from{opacity:0;transform:translateX(-50%) translateY(-8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.mt4{margin-top:4px}.mt6{margin-top:6px}.mt8{margin-top:8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="hdr">
+    <span style="font-size:20px">🎖️</span>
+    <div class="hdr-title" style="flex:1">Sargento GC</div>
+    <div class="hdr-sub" id="hdr-phase-label"></div>
+    <button class="hdr-btn" onclick="openSettings()">⚙️</button>
+  </header>
+  <main class="content">
+    <div id="tab-hoy" class="tab active"></div>
+    <div id="tab-plan" class="tab"></div>
+    <div id="tab-progreso" class="tab"></div>
+    <div id="tab-temario" class="tab"></div>
+    <div id="tab-reglas" class="tab"></div>
+  </main>
+  <nav class="nav">
+    <button class="nbtn active" data-tab="hoy" onclick="nav('hoy')"><span class="ni">🏠</span><span class="nl">HOY</span></button>
+    <button class="nbtn" data-tab="plan" onclick="nav('plan')"><span class="ni">📅</span><span class="nl">Plan</span></button>
+    <button class="nbtn" data-tab="progreso" onclick="nav('progreso')"><span class="ni">📊</span><span class="nl">Progreso</span></button>
+    <button class="nbtn" data-tab="temario" onclick="nav('temario')"><span class="ni">📚</span><span class="nl">Temario</span></button>
+    <button class="nbtn" data-tab="reglas" onclick="nav('reglas')"><span class="ni">📖</span><span class="nl">Reglas</span></button>
+  </nav>
+</div>
+
+<div class="overlay" id="settings-overlay" onclick="closeSettings(event)">
+  <div class="modal">
+    <div class="modal-title">⚙️ Configuración</div>
+    <div class="modal-row"><label>Fecha de inicio del plan</label><input type="date" id="cfg-start" value="2026-09-14"></div>
+    <div class="modal-row"><label>Fecha estimada del examen</label><input type="date" id="cfg-exam" value="2027-06-01"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" style="flex:1" onclick="saveSettings()">💾 Guardar</button>
+      <button class="btn btn-outline" onclick="closeSettings()">Cancelar</button>
+    </div>
+    <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
+      <button class="btn btn-danger btn-sm" onclick="resetData()">🗑️ Borrar todos los datos</button>
+      <p style="font-size:11px;color:var(--text3);margin-top:8px">v2.0 · BOGC Núm.51 · Prefortia</p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── DATA ─────────────────────────────────────────── */
+const TEMAS_BASE=[
+ {id:1,t:'Derechos Humanos e Internacionales',pag:22,preg:5,comp:2,compNom:'Normal',dias:3,grupo:'PLATA',norm:'DUDH, CEDH, CAT, Defensor Pueblo',estrat:'Tabla 7 instrumentos + cronología + órganos',fase:'1B'},
+ {id:2,t:'Derecho de la Unión Europea',pag:6,preg:4,comp:2,compNom:'Normal',dias:1,grupo:'ORO',norm:'TUE, TFUE, Carta DDHH UE',estrat:'Tabla actos jurídicos UE · instituciones',fase:'0'},
+ {id:3,t:'Gestión Fronteras Exteriores UE',pag:37,preg:4,comp:3,compNom:'Moderado',dias:6,grupo:'BRONCE',norm:'Reg.2019/1896, FRONTEX, Schengen',estrat:'Esquema FRONTEX + Código Schengen',fase:'2A'},
+ {id:4,t:'Entrada y Permanencia Extranjeros',pag:42,preg:4,comp:3,compNom:'Moderado',dias:7,grupo:'BRONCE',norm:'RD 240/2007, RD 1155/2024',estrat:'Tabla procedimientos UE vs extracomunitarios',fase:'2B'},
+ {id:5,t:'La Constitución Española',pag:4,preg:4,comp:1,compNom:'Muy fácil',dias:1,grupo:'ORO',norm:'CE Títulos I-IX',estrat:'Esquema jerárquico derechos · Anki artículos',fase:'0'},
+ {id:6,t:'Poder Judicial y MF',pag:10,preg:4,comp:2,compNom:'Normal',dias:1,grupo:'ORO',norm:'LOPJ L.I, L.IV, L.VII',estrat:'Tabla órganos judiciales + Ministerio Fiscal',fase:'0'},
+ {id:7,t:'Derecho Administrativo',pag:35,preg:5,comp:4,compNom:'Denso',dias:7,grupo:'BRONCE',norm:'Ley 39/2015, Ley 40/2015',estrat:'Tabla recursos + plazos · silencio administrativo',fase:'1B'},
+ {id:8,t:'Violencia de Género',pag:30,preg:5,comp:3,compNom:'Moderado',dias:5,grupo:'PLATA',norm:'LO 1/2004, Instrucciones 2018-2024',estrat:'5 niveles riesgo VioGén · 4 instrucciones',fase:'1B'},
+ {id:9,t:'Igualdad efectiva y Acoso Sexual',pag:10,preg:4,comp:2,compNom:'Normal',dias:1,grupo:'ORO',norm:'LO 3/2007, RD 247/2024',estrat:'Tabla acoso sexual vs razón de sexo',fase:'0'},
+ {id:10,t:'Derecho Civil',pag:14,preg:4,comp:3,compNom:'Moderado',dias:2,grupo:'PLATA',norm:'CC Libros I-II',estrat:'Tabla figuras representación legal',fase:'1A'},
+ {id:11,t:'Derecho Penal',pag:49,preg:5,comp:4,compNom:'Denso',dias:10,grupo:'BRONCE',norm:'CP Libros I y II',estrat:'Tabla delito / artículo / pena / agravantes',fase:'2A'},
+ {id:12,t:'Derecho Procesal Penal',pag:25,preg:3,comp:4,compNom:'Denso',dias:5,grupo:'BRONCE',norm:'LECrim Libros I-IV+VI',estrat:'Diagrama proceso penal · plazos detención',fase:'1B'},
+ {id:13,t:'Procesal Penal: Normas Compl.',pag:22,preg:4,comp:3,compNom:'Moderado',dias:4,grupo:'PLATA',norm:'LO 6/1984 Habeas Corpus, Ley 4/2015',estrat:'Esquema habeas corpus + derechos víctima',fase:'1B'},
+ {id:14,t:'Protección Jurídica Menores',pag:20,preg:8,comp:3,compNom:'Moderado',dias:3,grupo:'ORO',norm:'LO 1/1996, LO 5/2000',estrat:'Tabla medidas menores vs adultos · MENAS',fase:'1A'},
+ {id:15,t:'Seguridad Ciudadana',pag:10,preg:4,comp:2,compNom:'Normal',dias:1,grupo:'ORO',norm:'LO 4/2015',estrat:'Tabla infracciones + potestades policiales',fase:'1A'},
+ {id:16,t:'Armas, Explosivos y Pirotecnia',pag:50,preg:5,comp:4,compNom:'Denso',dias:10,grupo:'BRONCE',norm:'RD 137/1993, RD 130/2017, RD 989/2015',estrat:'TABLA TRIPLE: categorías/licencias/transporte ⭐',fase:'2B',propio:true},
+ {id:17,t:'Derecho Fiscal y Contrabando',pag:42,preg:4,comp:3,compNom:'Moderado',dias:7,grupo:'BRONCE',norm:'LO 12/1995, RD 1649/1998',estrat:'Tabla penal vs administrativo · plazos',fase:'2B'},
+ {id:18,t:'Seguridad Privada',pag:16,preg:2,comp:2,compNom:'Normal',dias:2,grupo:'BRONCE',norm:'Ley 5/2014',estrat:'Tabla tipos servicios + habilitación',fase:'1B'},
+ {id:19,t:'Patrimonio Natural y Biodiversidad',pag:18,preg:3,comp:2,compNom:'Normal',dias:2,grupo:'PLATA',norm:'Ley 42/2007',estrat:'Tabla espacios naturales + SEPRONA',fase:'1B'},
+ {id:20,t:'Tráfico y Seguridad Vial',pag:17,preg:4,comp:2,compNom:'Normal',dias:2,grupo:'PLATA',norm:'RDL 6/2015 LSV',estrat:'Tabla infracciones + pruebas alcoholemia',fase:'1A'},
+ {id:21,t:'Estructuras Orgánicas GC',pag:14,preg:4,comp:2,compNom:'Normal',dias:2,grupo:'PLATA',norm:'RD 367/1997, RD 207/2024, OG 25/2023',estrat:'Organigrama zonas → comandancias → puestos',fase:'1A'},
+ {id:22,t:'Fuerzas y Cuerpos de Seguridad',pag:8,preg:4,comp:1,compNom:'Muy fácil',dias:1,grupo:'ORO',norm:'LOFCS, RD 1087/2010',estrat:'Tabla principios básicos actuación',fase:'0'},
+ {id:23,t:'Estatuto Personal GC',pag:41,preg:4,comp:4,compNom:'Denso',dias:8,grupo:'BRONCE',norm:'LO 11/2007, LO 12/2007, Ley 29/2014',estrat:'Tabla disciplinaria: infracción→sanción→prescripción',fase:'2B'},
+ {id:24,t:'Régimen Interior y Servicio GC',pag:38,preg:4,comp:3,compNom:'Moderado',dias:6,grupo:'BRONCE',norm:'RD 179/2005, OG 9/2012, OG 1/2016',estrat:'Tabla permisos/licencias/jornada · plazos',fase:'2A'},
+ {id:25,t:'Deontología Profesional',pag:4,preg:4,comp:1,compNom:'Muy fácil',dias:1,grupo:'ORO',norm:'RD 176/2022, OG 10/2024',estrat:'Mapa conceptual deontología · integridad',fase:'0'}
+];
+function getTemas(){
+  const custom=S.get('paginas')||{};
+  return TEMAS_BASE.map(t=>({...t,pag:custom[t.id]!==undefined?custom[t.id]:t.pag}));
+}
+const SCHEDULE=(()=>{
+  const s={};let d=1;
+  const add=(t,n)=>{for(let i=1;i<=n;i++)s[d++]={tid:t,din:i,tot:n};};
+  [25,5,2,22,6,9].forEach(t=>add(t,1));
+  [[15,1],[10,2],[21,2],[20,2],[14,3]].forEach(([t,n])=>add(t,n));
+  [[1,3],[13,4],[8,5],[19,2],[18,2],[7,7],[12,5]].forEach(([t,n])=>add(t,n));
+  [[3,6],[24,6],[11,10]].forEach(([t,n])=>add(t,n));
+  [[16,10],[23,8],[4,7],[17,7]].forEach(([t,n])=>add(t,n));
+  return s;
+})();
+const FASES=[
+  {id:0,n:'Fase 0 · Arranque ORO',sd:1,ed:6,dias:6,hrs:18,temas:[25,5,2,22,6,9],obj:'Los 6 mejores ratios · 42 páginas · 24 preguntas garantizadas',col:'gold'},
+  {id:1,n:'Fase 1A · ORO Resto',sd:7,ed:16,dias:10,hrs:30,temas:[15,10,21,20,14],obj:'Completan Grupo ORO · T14 Menores: 8 preg. (máximo del temario)',col:'gold'},
+  {id:2,n:'Fase 1B · Grupo PLATA',sd:17,ed:44,dias:28,hrs:84,temas:[1,13,8,19,18,7,12],obj:'T7 Administrativo 7d C4 · VioGén 5d C3 · Ciclo Formal 1',col:'silver'},
+  {id:3,n:'Fase 2A · BRONCE parte 1',sd:45,ed:66,dias:22,hrs:66,temas:[3,24,11],obj:'T11 Penal: el más largo del plan (10d C4) · Ciclo Formal 2',col:'bronze'},
+  {id:4,n:'Fase 2B · BRONCE parte 2',sd:67,ed:98,dias:32,hrs:96,temas:[16,23,4,17],obj:'T16 Armas resumen propio ⭐ · T23 Estatuto 8d C4 · Navidad sin nuevos',col:'bronze'},
+  {id:5,n:'Fase 3 · Consolidación',sd:99,ed:136,dias:38,hrs:114,temas:[],obj:'SIN temario nuevo · Ciclos Formales 4+5 · Sim.1+Sim.2',col:'accent'},
+  {id:6,n:'Fase 4 · Simulacros',sd:137,ed:184,dias:48,hrs:144,temas:[],obj:'Sim.3·4·5 completos · Ciclos 6+7 · Obj. Sim.3: >70/100',col:'red'},
+  {id:7,n:'Fase 5 · Recta Final',sd:185,ed:202,dias:18,hrs:54,temas:[],obj:'Solo fichas · NotebookLM · descanso progresivo',col:'red'}
+];
+const CHECKPOINTS=[
+  {id:1,fecha:'2026-09-20',titulo:'CP1 · Fin Fase 0',desc:'T25+T5+T2+T22+T6+T9 dominados · Anki activo · >30 fichas'},
+  {id:2,fecha:'2026-10-01',titulo:'CP2 · Fin Fase 1A',desc:'Grupo ORO terminado · T14 con >70% en autotest'},
+  {id:3,fecha:'2026-11-03',titulo:'CP3 · Fin Fase 1B',desc:'T7+T8+T12 estudiados · Ciclo Formal 1 · simulacro parcial >60%'},
+  {id:4,fecha:'2026-11-29',titulo:'CP4 · Fin Fase 2A',desc:'T11 Penal (10d C4) terminado · Ciclo Formal 2 realizado'},
+  {id:5,fecha:'2027-01-06',titulo:'CP5 · ¡25 TEMAS! ✅',desc:'Primera pasada completa · Ciclo Formal 3 · inglés >6/10'},
+  {id:6,fecha:'2027-02-28',titulo:'CP6 · Fin Fase 3',desc:'Sim.1 >60/100 · Sim.2 >65/100 · inglés >12/20'},
+  {id:7,fecha:'2027-04-15',titulo:'CP7 · Mitad Fase 4',desc:'Sim.3 >70/100 · inglés >14/20'},
+  {id:8,fecha:'2027-05-20',titulo:'CP8 · Recta Final',desc:'Confianza alta T14+T8+T11+T7+T1 · inglés >15/20'}
+];
+const SIMULACROS=[
+  {id:1,n:'Simulacro 1',cuando:'~fin enero 2027',objC:60,objI:10,desc:'Corrección activa · refuerzo 3 temas más fallados'},
+  {id:2,n:'Simulacro 2',cuando:'~fin febrero 2027',objC:65,objI:12,desc:'Comparar con Sim.1 · refuerzo inglés si <10/20'},
+  {id:3,n:'Simulacro 3',cuando:'~abril 2027',objC:70,objI:14,desc:'Plan definitivo recta final basado en Sim.1-3'},
+  {id:4,n:'Simulacro 4',cuando:'~abril 2027',objC:72,objI:14,desc:'Tabla acumulada fallos · patrón de errores'},
+  {id:5,n:'Simulacro 5',cuando:'~mayo 2027',objC:75,objI:15,desc:'Si >75%: recta final con descanso progresivo'}
+];
+const REGLAS=[
+  {n:1,t:'Anki desde el día 1',d:'El 14 de septiembre, primeras tarjetas con T5 CE. El hábito se construye antes de que el temario se complique. Sin Anki, el protocolo de repaso no funciona.'},
+  {n:2,t:'T14 Menores es el tema #1',d:'8 preguntas con 20 páginas = ratio 2,5 · C3. El mejor negocio del temario. Siempre presente en todos los ciclos de repaso.'},
+  {n:3,t:'R5 bisemanal = seguro anti-olvido',d:'Cada 2 semanas, 15-20 preg. de todo lo estudiado. Sin R5 llegas con el 40% olvidado. Con R5, con el 80-85% consolidado.'},
+  {n:4,t:'Domingo = repaso activo SIEMPRE',d:'Nunca contenido nuevo en domingo. Entre viernes y domingo = zona crítica de la curva de olvido. El lunes recuperas al 80-85%.'},
+  {n:5,t:'Los temas C4 no se precipitan',d:'T7·T11·T12·T16·T23 tienen 5-10 días asignados. No acelerar. Precipitarlos es estudiar mal el 40% del temario.'},
+  {n:6,t:'Estudia por bloques relacionados',d:'T5→T6→T7, T8→T9→T14, T11→T12→T13, T23→T24→T25. La transferencia entre temas relacionados multiplica la retención.'},
+  {n:7,t:'Constancia > intensidad',d:'3,5 horas todos los días L-V + domingo supera a 8 horas un sábado. La clave es no romper la cadena.'},
+  {n:8,t:'Los simulacros son ensayos reales',d:'Cronómetro, silencio, sin consultar. La corrección posterior es tan importante como el simulacro.'},
+  {n:9,t:'Inglés no es secundario',d:'20 preg. = 17% del examen. 30 min diarios · 9 meses = 112 horas. El Bloque E es inamovible.'},
+  {n:10,t:'El cerebro consolida en el sueño',d:'Dormir bien la noche antes vale más que 3 horas extra de estudio. Descanso progresivo en la recta final.'}
+];
+const REPASO=[
+  {k:'R0',when:'Al terminar',what:'Bloque C: crear ficha/esquema/tabla del contenido estudiado ese día'},
+  {k:'R1',when:'Día siguiente',what:'Bloque A (25-35 min): fichas del día anterior sin mirar la teoría'},
+  {k:'R2',when:'3 días después',what:'Bloque D (20-25 min): fichas de hace 3 días laborables'},
+  {k:'R3',when:'Cada viernes',what:'Autotest semanal · crear tarjetas Anki nuevas (35 min)'},
+  {k:'R4',when:'Cada domingo',what:'NotebookLM preguntas-respuestas + autotest sin apuntes + inglés'},
+  {k:'R5★',when:'Cada 2 semanas',what:'Mini test 15-20 preg. de TODO lo estudiado · detectar olvidos'},
+  {k:'R6',when:'Cada 3-4 sem.',what:'Ciclos Formales: repasar bloques temáticos completos'},
+  {k:'R7',when:'Fases 3 y 4',what:'5 simulacros completos: 100 preg. 90 min + 20 inglés 30 min'}
+];
+
+/* ── STORAGE ─────────────────────────────────────── */
+const S={
+  get:(k)=>{try{return JSON.parse(localStorage.getItem('gc_'+k))}catch{return null}},
+  set:(k,v)=>{try{localStorage.setItem('gc_'+k,JSON.stringify(v))}catch{}},
+  cfg:()=>S.get('cfg')||{startDate:'2026-09-14',examDate:'2027-06-01'},
+  themes:()=>S.get('themes')||{},
+  cps:()=>S.get('cps')||{},
+  sims:()=>S.get('sims')||{}
+};
+
+/* ── DATE HELPERS ────────────────────────────────── */
+function localToday(){const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());}
+function parseDate(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}
+function fmtDate(d){
+  const da=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const mo=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return`${da[d.getDay()]}, ${d.getDate()} ${mo[d.getMonth()]} ${d.getFullYear()}`;
+}
+function fmtDateShort(s){
+  const d=parseDate(s);
+  const mo=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return`${d.getDate()} ${mo[d.getMonth()]} ${d.getFullYear()}`;
+}
+function daysBetween(a,b){return Math.round((b-a)/(1000*60*60*24));}
+function studyDaysBetween(start,target){
+  let c=0,cur=new Date(start);
+  while(cur<target){if(cur.getDay()!==6)c++;cur.setDate(cur.getDate()+1);}
+  return c;
+}
+function studyDayToDate(startDate,n){
+  let c=0,cur=new Date(startDate);
+  while(true){if(cur.getDay()!==6){c++;if(c===n)return new Date(cur);}cur.setDate(cur.getDate()+1);}
+}
+function getTodayStudyDay(){
+  const cfg=S.cfg();const start=parseDate(cfg.startDate);const today=localToday();
+  if(today<start)return -1;
+  return studyDaysBetween(start,today)+1;
+}
+function getCurrentFase(sd){if(sd<1)return null;return FASES.find(f=>sd>=f.sd&&sd<=f.ed)||FASES[FASES.length-1];}
+function getFaseDates(f){
+  const s=parseDate(S.cfg().startDate);
+  const ini=studyDayToDate(s,f.sd);const fin=studyDayToDate(s,f.ed);
+  const mo=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const fmt=d=>`${d.getDate()} ${mo[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
+  return`${fmt(ini)} → ${fmt(fin)}`;
+}
+function getCPDate(cpDate){
+  const offset=parseDate(S.cfg().startDate)-parseDate('2026-09-14');
+  const d=new Date(parseDate(cpDate).getTime()+offset);
+  const mo=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return`${d.getDate()} ${mo[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+/* ── NAV ─────────────────────────────────────────── */
+let currentTab='hoy';let temFilter='todos';
+const RENDERS={hoy:renderHoy,plan:renderPlan,progreso:renderProgreso,temario:renderTemario,reglas:renderReglas};
+function nav(tab){
+  document.querySelectorAll('.nbtn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  currentTab=tab;RENDERS[tab]();
+}
+
+/* ── HOY ─────────────────────────────────────────── */
+function getBlocks(sd,dow,sched){
+  const t=sched?getTemas().find(x=>x.id===sched.tid):null;
+  const f=getCurrentFase(sd);const fid=f?f.id:5;
+  if(dow===0)return[
+    {l:'A',time:'30 min',title:'Repaso activo dominical',desc:'Fichas de la semana sin mirar teoría · detectar puntos débiles'},
+    {l:'B',time:'55-60 min',title:t?`T${t.id} · ${t.t}`:'Repaso bloque temático',desc:t?`Lectura dominical · ${t.pag} pág. · ${t.preg} preg. · día ${sched.din}/${sched.tot}`:'Repasar bloque completo'},
+    {l:'C',time:'35 min',title:'Autotest semanal',desc:'Preguntas orales/escritas sin apuntes · corrección inmediata'},
+    {l:'D',time:'20 min',title:'Repaso R2',desc:'Fichas de hace 3 días · nuevas tarjetas Anki'},
+    {l:'E',time:'30-45 min',title:'Inglés dominical',desc:'NotebookLM texto policial + test 10 preg. tipo examen'}
+  ];
+  if(fid>=7)return[
+    {l:'A',time:'30 min',title:'Fichas favoritas',desc:'T14+T8+T11+T7+T1 · revisión visual rápida'},
+    {l:'B',time:'45 min',title:'NotebookLM oral',desc:'Preguntas-respuestas top 5 temas · sin apuntes'},
+    {l:'C',time:'40 min',title:'Descanso cognitivo activo',desc:'Ejercicio moderado · el cerebro consolida en reposo'},
+    {l:'D',time:'20 min',title:'Repaso visual',desc:'Esquemas y mapas · sin leer, solo repasar estructura'},
+    {l:'E',time:'20 min',title:'Anki pasivo',desc:'Sin tests nuevos · mantener nivel inglés'}
+  ];
+  if(fid===6)return[
+    {l:'A',time:'45 min',title:'Simulacro parte 1',desc:'Preg. 1-50 cronometradas · condiciones reales'},
+    {l:'B',time:'45 min',title:'Simulacro parte 2',desc:'Preg. 51-100 cronometradas · sin pausa'},
+    {l:'C',time:'35 min',title:'Corrección activa',desc:'Analizar errores · marcar tema · patrón de fallos'},
+    {l:'D',time:'25 min',title:'Refuerzo dirigido',desc:'Normativa de los temas con más errores'},
+    {l:'E',time:'30 min',title:'Inglés · 20 preguntas',desc:'Test completo 30 min exactos · corrección'}
+  ];
+  if(fid===5)return[
+    {l:'A',time:'35 min',title:'Ciclo Formal · bloque',desc:'Repasar fichas de 1 bloque temático completo'},
+    {l:'B',time:'55 min',title:'Test bisemanal R5',desc:'15-20 preg. de TODO lo estudiado · corrección activa'},
+    {l:'C',time:'35 min',title:'Repasos cruzados',desc:'Conectar conceptos entre temas relacionados'},
+    {l:'D',time:'25 min',title:'Análisis de errores',desc:'Identificar patrón de fallos · refuerzo dirigido'},
+    {l:'E',time:'30 min',title:'Inglés · tests parciales',desc:'10 preg. tipo examen · corrección'}
+  ];
+  // Normal phases 0-4
+  const isFirst=sched&&sched.din===1;
+  return[
+    {l:'A',time:isFirst?'25-35 min':'25 min',
+      title:isFirst?`Crear fichas T${t?.id||''} · NotebookLM`:`Activación · Repaso R1 T${t?.id||''}`,
+      desc:isFirst?`Subir T${t?.id||''} a NotebookLM · preparar Anki`:`Repasar fichas del día anterior sin mirar teoría`},
+    {l:'B',time:t&&t.comp>=4?'60 min · 1 sección':'55-60 min',
+      title:t?`T${t.id} · ${t.t}${t.propio?' ⭐':''}`:'Estudio principal',
+      desc:t?`${t.compNom} C${t.comp} · ${t.pag} pág · ${t.preg} preg · día ${sched.din}/${sched.tot} · ${t.norm.split(',')[0]}`:'Lectura activa + subrayado Prefortia'},
+    {l:'C',time:'35-40 min',title:'Consolidación · Ficha',
+      desc:sched&&sched.din===sched.tot?`Ficha COMPLETA T${t?.id||''} · esquema normativo · ${t?.preg||''} preg. clave`:`Ficha parcial de hoy · tabla/esquema de la sección`},
+    {l:'D',time:'20-25 min',title:'Repaso espaciado R2',desc:'Fichas de hace 3 días laborables · sin mirar la teoría'},
+    {l:'E',time:'30 min',title:'Inglés policial',desc:'Anki vocabulario + NotebookLM preguntas-respuestas B1-B2'}
+  ];
+}
+
+function renderHoy(){
+  const el=document.getElementById('tab-hoy');
+  const today=localToday();const dow=today.getDay();
+  const cfg=S.cfg();const start=parseDate(cfg.startDate);const exam=parseDate(cfg.examDate);
+  const sd=getTodayStudyDay();
+  const hdr=document.getElementById('hdr-phase-label');
+
+  if(dow===6){
+    hdr.textContent='DESCANSO';
+    el.innerHTML=`
+      <div class="hoy-hero">
+        <div class="hoy-date">${fmtDate(today)}</div>
+        <div class="hoy-status">🛑 Sábado · Descanso Total</div>
+        <div class="hoy-day">El cerebro consolida · Mañana al 100%</div>
+      </div>
+      <div class="card" style="text-align:center;padding:24px 16px;margin-top:8px">
+        <div style="font-size:46px;margin-bottom:10px">🧘</div>
+        <div style="font-family:var(--fh);font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px">Descanso estratégico</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.7">Sin pantallas académicas · Ejercicio moderado<br>Sueño 23:00–06:30 · Hidratación 2 litros<br><span style="color:var(--accent);font-weight:600">La constancia gana a la intensidad</span></div>
+      </div>
+      <div class="countdown-grid">
+        <div class="countdown-card"><div class="countdown-num" style="color:var(--red)">${daysBetween(today,exam)}</div><div class="countdown-label">días al examen</div></div>
+        <div class="countdown-card"><div class="countdown-num" style="color:var(--accent)">${Math.max(0,sd)}</div><div class="countdown-label">días estudiados</div></div>
+      </div>`;
+    return;
+  }
+  if(sd<0||today<start){
+    hdr.textContent='PRE-INICIO';
+    const dts=daysBetween(today,start);const dte=daysBetween(today,exam);
+    el.innerHTML=`
+      <div class="hoy-hero">
+        <div class="hoy-date">${fmtDate(today)}</div>
+        <div class="hoy-status">El plan aún no ha comenzado</div>
+        <div class="hoy-day">Inicio: <b style="color:#fff">${fmtDateShort(cfg.startDate)}</b> · Quedan <b style="color:#fbbf24">${dts}</b> días</div>
+      </div>
+      <div class="countdown-grid">
+        <div class="countdown-card"><div class="countdown-num" style="color:var(--gold)">${dts}</div><div class="countdown-label">días al inicio</div></div>
+        <div class="countdown-card"><div class="countdown-num" style="color:var(--red)">${dte}</div><div class="countdown-label">días al examen</div></div>
+      </div>
+      <div class="sec-title">ORDEN DE INICIO · FASE 0</div>
+      <div class="card card-gold">
+        <div style="font-size:12px;color:var(--text2);line-height:2">
+          📅 Día 1 → <b>T25</b> Deontología · 1 día · C1<br>
+          📅 Día 2 → <b>T5</b> Constitución · 1 día · C1<br>
+          📅 Día 3 → <b>T2</b> Unión Europea · 1 día · C2<br>
+          📅 Día 4 → <b>T22</b> FFCS · 1 día · C1<br>
+          📅 Día 5 → <b>T6</b> Poder Judicial · 1 día · C2<br>
+          📅 Día 6 → <b>T9</b> Igualdad · 1 día · C2
+        </div>
+        <div style="margin-top:6px;font-size:12px;color:var(--gold);font-weight:600">⭐ 6 temas · 42 pág. · 24 preg. garantizadas</div>
+      </div>
+      <div class="sec-title">CARGA DIARIA FASE 0</div>
+      <div class="carga-grid">
+        ${[['A','25-35 min','Activación Anki','Crear fichas · subir tema a NotebookLM'],
+           ['B','55-60 min','Estudio tema','Lectura activa + subrayado del tema del día'],
+           ['C','35-40 min','Ficha completa','Esquema normativo + preguntas examen 2025'],
+           ['D','20-25 min','Repaso R2','Fichas de hace 3 días · sin mirar teoría'],
+           ['E','30 min','Inglés policial','Anki vocab. + NotebookLM preg.-resp. B1-B2']
+          ].map(([l,t,ti,d])=>`<div class="carga-item"><div class="carga-letter">${l}</div><div class="carga-time">${t}</div><div class="carga-title">${ti}</div><div class="carga-desc">${d}</div></div>`).join('')}
+      </div>
+      <div class="card card-accent" style="margin-top:4px">
+        <div style="font-size:12px;color:var(--text2);line-height:1.8">✅ Tener libro Prefortia (584 pág.)<br>📱 Instalar Anki en el móvil<br>🤖 Crear proyecto en NotebookLM<br>🏃 Rutina sueño 23:00–06:30</div>
+      </div>`;
+    return;
+  }
+
+  const fase=getCurrentFase(sd)||FASES[FASES.length-1];
+  const sched=SCHEDULE[sd];const tema=sched?getTemas().find(t=>t.id===sched.tid):null;
+  const pct=Math.min(100,Math.round((sd/202)*100));
+  const dte=daysBetween(today,exam);
+  const dow0=dow===0?' · Domingo':'';
+  hdr.textContent=fase.n.split('·')[0].trim();
+
+  let tf='';
+  if(tema){
+    const gc={ORO:'#fbbf24',PLATA:'rgba(255,255,255,.8)',BRONCE:'#fb923c'}[tema.grupo]||'#fff';
+    tf=`<div class="theme-focus">
+      <div class="theme-focus-label">📖 Tema · sesión ${sched.din}/${sched.tot}</div>
+      <div class="theme-focus-name">T${tema.id} · ${tema.t}${tema.propio?' ⭐':''}</div>
+      <div class="theme-focus-meta" style="color:${gc}">${tema.grupo} · C${tema.comp} ${tema.compNom} · ${tema.pag} pág · ${tema.preg} preg · ratio ${(tema.pag/tema.preg).toFixed(1)}</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:3px">📌 ${tema.norm}</div>
+    </div>`;
+  } else if(fase.id>=5){
+    const a=['Ciclos Formales + Tests R5','Simulacros completos (100+20)','Solo fichas y NotebookLM'][fase.id-5]||'Consolidación';
+    tf=`<div class="theme-focus"><div class="theme-focus-label">🎯 Actividad</div><div class="theme-focus-name">${a}</div><div class="theme-focus-meta">Sin temario nuevo · ${fase.n}</div></div>`;
+  }
+
+  const blocks=getBlocks(sd,dow,sched);
+  const bHtml=blocks.map(b=>`<div class="carga-item">
+    <div style="display:flex;align-items:baseline;gap:5px"><div class="carga-letter">${b.l}</div><div class="carga-time">${b.time}</div></div>
+    <div class="carga-title">${b.title}</div>
+    <div class="carga-desc">${b.desc}</div>
+  </div>`).join('');
+
+  const fColMap={gold:'var(--gold)',silver:'var(--silver)',bronze:'var(--bronze)',accent:'var(--accent)',red:'var(--red)'};
+  const fColClass={gold:'gold',silver:'silver',bronze:'bronze',accent:'accent',red:'red'};
+
+  el.innerHTML=`
+    <div class="hoy-hero">
+      <div class="hoy-date">${fmtDate(today)}${dow0}</div>
+      <div class="hoy-status">${fase.n}</div>
+      <div class="hoy-day">Día <b style="color:#fff;font-weight:700">${sd}</b>/202 · <b style="color:#fbbf24;font-weight:700">${dte}</b> días al examen</div>
+      <div style="margin-top:10px;height:5px;background:rgba(255,255,255,.22);border-radius:3px;overflow:hidden">
+        <div style="height:100%;width:${pct}%;background:#fff;border-radius:3px;transition:width .5s"></div>
+      </div>
+      <div style="font-size:10px;color:rgba(255,255,255,.7);margin-top:3px">${pct}% del plan completado</div>
+      ${tf}
+    </div>
+    <div class="sec-title">CARGA DE TRABAJO HOY · 3,5h</div>
+    <div class="carga-grid">${bHtml}</div>
+    <div class="sec-title">OBJETIVO DE LA FASE</div>
+    <div class="card card-${fColClass[fase.col]||'accent'}">
+      <div style="font-size:13px;color:var(--text2);line-height:1.6">${fase.obj}</div>
+      <div style="margin-top:6px;font-size:11px;color:var(--text3)">📅 ${getFaseDates(fase)} · ${fase.dias}d · ~${fase.hrs}h</div>
+    </div>`;
+}
+
+/* ── PLAN ─────────────────────────────────────────── */
+function renderPlan(){
+  const el=document.getElementById('tab-plan');
+  const sd=getTodayStudyDay();const themes=S.themes();const cps=S.cps();const sims=S.sims();
+  const TEMAS=getTemas();
+  const fColMap={gold:'var(--gold)',silver:'var(--silver)',bronze:'var(--bronze)',accent:'var(--accent)',red:'var(--red)'};
+  const GI={ORO:'⭐',PLATA:'🥈',BRONCE:'🥉'};
+  const fActiv={5:'Ciclos Formales 4+5 · Tests R5 bisemanales · Repasos cruzados por bloques',6:'Simulacros 3·4·5 completos · Corrección activa · Refuerzo dirigido por resultados',7:'Solo fichas · NotebookLM oral · Descanso progresivo · 8h sueño penúltimo día'};
+
+  const fasesHtml=FASES.map(f=>{
+    const col=fColMap[f.col]||'var(--accent)';
+    const isActive=sd>=f.sd&&sd<=f.ed;const isPast=sd>f.ed;
+    const badge=isActive?`<span class="badge bg-accent">▶ ACTIVA</span>`:isPast?`<span class="badge bg-muted" style="color:var(--accent)">✓ Pasada</span>`:`<span class="badge bg-muted">Próxima</span>`;
+
+    let body='';
+    if(f.temas.length){
+      const dc=f.temas.filter(tid=>themes[tid]==='done').length;
+      const pct=Math.round(dc/f.temas.length*100);
+      const rows=f.temas.map(tid=>{
+        const t=TEMAS.find(x=>x.id===tid);if(!t)return'';
+        const done=themes[tid]==='done';
+        return`<div class="tema-check-row${done?' done':''}" onclick="toggleTemaCheck(${tid},${f.id})">
+          <div class="tck${done?' done':''}">${done?'✓':''}</div>
+          <div class="tck-info">
+            <div class="tck-name">T${tid} · ${t.t}${t.propio?' ⭐':''}</div>
+            <div class="tck-meta">${t.pag} pág · ${t.preg} preg · ratio ${(t.pag/t.preg).toFixed(1)} · ${t.dias}d · C${t.comp} ${t.compNom}</div>
+          </div>
+          <span>${GI[t.grupo]||''}</span>
+        </div>`;
+      }).join('');
+      body=`<div class="fase-obj">${f.obj}</div>
+        <div class="tema-check-list">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+            <div style="font-size:11px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;font-weight:600">Temas de la fase</div>
+            <div style="font-size:12px;font-weight:700;color:${col}">${dc}/${f.temas.length} ·  ${pct}%</div>
+          </div>
+          <div class="pbar" style="margin-bottom:6px"><div class="pbar-fill" style="width:${pct}%;background:${col}"></div></div>
+          ${rows}
+        </div>`;
+    } else {
+      body=`<div class="fase-obj">${f.obj}</div><div class="fase-obj" style="border-top:none;padding-top:0;font-style:italic;color:var(--text3)">${fActiv[f.id]||''}</div>`;
+    }
+
+    return`<div class="fase-card${isActive?' open':''}" id="fc-${f.id}">
+      <div class="fase-head" onclick="toggleFase(${f.id})" style="border-left:4px solid ${col}">
+        <div style="flex:1"><div class="fase-name">${f.n}</div><div class="fase-dates">${getFaseDates(f)} · ${f.dias}d · ~${f.hrs}h</div></div>
+        ${badge}<div class="fase-chevron">›</div>
+      </div>
+      <div class="fase-body">${body}</div>
+    </div>`;
+  }).join('');
+
+  const cpsHtml=CHECKPOINTS.map(cp=>{
+    const done=cps[cp.id]||false;
+    return`<div class="cp-item">
+      <button class="cp-check${done?' done':''}" onclick="toggleCP(${cp.id})">${done?'✓':''}</button>
+      <div class="cp-info"><div class="cp-date">${cp.titulo} · ${getCPDate(cp.fecha)}</div><div class="cp-text">${cp.desc}</div></div>
+    </div>`;
+  }).join('<div style="height:6px"></div>');
+
+  const simsHtml=SIMULACROS.map(sim=>{
+    const sv=sims[sim.id]||{};const co=sv.cono??'';const ig=sv.ingles??'';const hs=co!=='';
+    return`<div class="sim-item">
+      <div class="sim-head">
+        <div><div class="sim-name">${sim.n}</div><div class="sim-when">${sim.cuando}</div></div>
+        ${hs?`<div style="text-align:right"><div style="font-family:var(--fh);font-size:18px;font-weight:700;color:${co>=sim.objC?'var(--accent)':'var(--red)'}">${co}/100</div><div style="font-size:11px;color:${ig>=sim.objI?'var(--accent)':'var(--red)'}">Inglés: ${ig}/20</div></div>`:''}
+      </div>
+      <div class="sim-obj">🎯 Obj: >${sim.objC}/100 · >${sim.objI}/20 inglés<br>📝 ${sim.desc}</div>
+      <div class="sim-inputs">
+        <div class="sim-input-group"><div class="sim-input-label">Conocimientos /100</div><input type="number" min="0" max="100" value="${co}" placeholder="—" id="sc-${sim.id}" style="max-width:90px"></div>
+        <div class="sim-input-group"><div class="sim-input-label">Inglés /20</div><input type="number" min="0" max="20" value="${ig}" placeholder="—" id="si-${sim.id}" style="max-width:70px"></div>
+        <button class="btn btn-outline btn-sm" onclick="saveSim(${sim.id})">💾</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  el.innerHTML=`
+    <div class="sec-title">FASES · toca para expandir</div>
+    <div style="padding:0 13px;display:flex;flex-direction:column;gap:7px">${fasesHtml}</div>
+    <div class="sec-title" style="margin-top:4px">CHECKPOINTS · 8 HITOS</div>
+    <div style="padding:0 13px;display:flex;flex-direction:column;gap:6px">${cpsHtml}</div>
+    <div class="sec-title" style="margin-top:4px">SIMULACROS · 5 EN TOTAL</div>
+    <div style="padding:0 13px">${simsHtml}</div>
+    <div style="height:6px"></div>`;
+}
+
+function toggleFase(id){const c=document.getElementById('fc-'+id);if(c)c.classList.toggle('open');}
+
+function toggleTemaCheck(tid,faseId){
+  const themes=S.themes();
+  themes[tid]=themes[tid]==='done'?'pending':'done';
+  S.set('themes',themes);
+  renderPlan();
+  setTimeout(()=>{const c=document.getElementById('fc-'+faseId);if(c)c.classList.add('open');},30);
+  showNotif(themes[tid]==='done'?`T${tid} ✅ completado`:`T${tid} desmarcado`);
+}
+
+function toggleCP(id){
+  const cps=S.cps();cps[id]=!cps[id];S.set('cps',cps);
+  renderPlan();showNotif(cps[id]?`CP${id} ✅ cumplido`:`CP${id} desmarcado`);
+}
+
+function saveSim(id){
+  const sims=S.sims();
+  const c=parseInt(document.getElementById('sc-'+id)?.value)||0;
+  const i=parseInt(document.getElementById('si-'+id)?.value)||0;
+  sims[id]={cono:c,ingles:i};S.set('sims',sims);
+  renderPlan();showNotif(`Sim.${id} guardado · ${c}/100 · ${i}/20`);
+}
+
+/* ── PROGRESO ─────────────────────────────────────── */
+function renderProgreso(){
+  const el=document.getElementById('tab-progreso');
+  const themes=S.themes();const sims=S.sims();const cps=S.cps();
+  const TEMAS=getTemas();const sd=Math.max(0,getTodayStudyDay());
+  const done=TEMAS.filter(t=>themes[t.id]==='done');
+  const donePag=done.reduce((a,t)=>a+t.pag,0);
+  const donePreg=done.reduce((a,t)=>a+t.preg,0);
+  const doneCPs=Object.values(cps).filter(Boolean).length;
+  const totalPag=TEMAS.reduce((a,t)=>a+t.pag,0);
+  const totalPreg=TEMAS.reduce((a,t)=>a+t.preg,0);
+  const pctT=Math.round(done.length/25*100);
+  const pctP=Math.round(donePag/totalPag*100);
+  const pctPr=Math.round(donePreg/totalPreg*100);
+  const fColMap={gold:'var(--gold)',silver:'var(--silver)',bronze:'var(--bronze)'};
+  const fpHtml=FASES.filter(f=>f.temas.length).map(f=>{
+    const dc=f.temas.filter(tid=>themes[tid]==='done').length;
+    const pct=Math.round(dc/f.temas.length*100);
+    const col=fColMap[f.col]||'var(--accent)';
+    return`<div class="fase-prog-row">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+        <div style="font-size:12px;font-weight:600;color:var(--text)">${f.n}</div>
+        <div style="font-size:12px;font-weight:700;color:${col}">${dc}/${f.temas.length} · ${pct}%</div>
+      </div>
+      <div class="pbar"><div class="pbar-fill" style="width:${pct}%;background:${col}"></div></div>
+    </div>`;
+  }).join('');
+  const simScores=Object.entries(sims).filter(([,v])=>v&&v.cono>0);
+  const bestSim=simScores.length?Math.max(...simScores.map(([,v])=>v.cono)):null;
+
+  el.innerHTML=`
+    <div class="prog-hero">
+      <div class="prog-num">${pctT}%</div>
+      <div class="prog-label">Temario completado</div>
+      <div style="margin:10px 0 4px;height:6px;background:rgba(255,255,255,.25);border-radius:3px;overflow:hidden">
+        <div style="height:100%;width:${pctT}%;background:#fff;border-radius:3px;transition:width .5s"></div>
+      </div>
+      <div style="font-size:11px;color:rgba(255,255,255,.7)">${done.length}/25 temas · marcados en Plan ▶</div>
+    </div>
+    <div class="stats-grid" style="margin-top:8px">
+      <div class="stat-card">
+        <div class="stat-card-num" style="color:var(--gold)">${donePag}<span style="font-size:14px;color:var(--text3)">/${totalPag}</span></div>
+        <div class="stat-card-label">📄 Páginas cubiertas</div>
+        <div class="pbar mt4"><div class="pbar-fill" style="width:${pctP}%;background:var(--gold)"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-num" style="color:var(--blue)">${donePreg}<span style="font-size:14px;color:var(--text3)">/${totalPreg}</span></div>
+        <div class="stat-card-label">❓ Preguntas cubiertas</div>
+        <div class="pbar mt4"><div class="pbar-fill" style="width:${pctPr}%;background:var(--blue)"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-num" style="color:var(--accent)">${sd}<span style="font-size:14px;color:var(--text3)">/202</span></div>
+        <div class="stat-card-label">📅 Días de estudio</div>
+        <div class="pbar mt4"><div class="pbar-fill" style="width:${Math.min(100,Math.round(sd/202*100))}%;background:var(--accent)"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-num" style="color:var(--bronze)">${doneCPs}<span style="font-size:14px;color:var(--text3)">/8</span></div>
+        <div class="stat-card-label">🏁 Checkpoints</div>
+        <div class="pbar mt4"><div class="pbar-fill" style="width:${Math.round(doneCPs/8*100)}%;background:var(--bronze)"></div></div>
+      </div>
+    </div>
+    ${bestSim!==null?`<div class="card card-accent" style="margin-top:4px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-size:11px;color:var(--text3);letter-spacing:1px;margin-bottom:2px">MEJOR SIMULACRO</div><div style="font-family:var(--fh);font-size:26px;color:var(--accent);font-weight:700">${bestSim}/100</div></div>
+        <div style="font-size:32px">🎯</div>
+      </div>
+    </div>`:''}
+    <div class="sec-title">PROGRESO POR FASE</div>
+    <div class="card">${fpHtml}</div>
+    <div class="sec-title">PROYECCIÓN DE NOTA</div>
+    <div class="card">
+      ${[{e:'Sin repetición espaciada',n:55,i:8,c:'red',d:'Riesgo de no aprobar'},
+         {e:'Conservador · 70% dominio',n:70,i:13,c:'gold',d:'Aprobado con margen'},
+         {e:'Realista · 80% dominio ✅',n:80,i:16,c:'accent',d:'Alta probabilidad de plaza'},
+         {e:'Óptimo · 90% dominio',n:90,i:18,c:'accent',d:'Resultado excelente'}
+        ].map(p=>`<div class="proj-row"><div><div class="proj-esc">${p.e}</div><div class="proj-desc">${p.d}</div></div><div style="text-align:right"><div class="proj-nota" style="color:var(--${p.c})">${p.n}/100</div><div style="font-size:11px;color:var(--text3)">${p.i}/20 ing</div></div></div>`).join('')}
+    </div>
+    <div class="sec-title">PLAN DE INGLÉS</div>
+    <div class="card">
+      ${[{p:'Sep–Nov 2026',t:'Vocabulario policial · Phrasal verbs · Gramática B1',o:'>20 Anki/sem'},
+         {p:'Nov–Dic 2026',t:'DDHH/institucional · Modal verbs · GC en inglés',o:'Conectar con temario'},
+         {p:'Ene–Feb 2027',t:'Passive voice · Comprensión B1 · BBC Police',o:'Test >7/10'},
+         {p:'Mar–May 2027',t:'Tests completos 10→20 preg. · Simulacros 30 min',o:'Sim.3 >14/20'},
+         {p:'May 2027',t:'Anki pasivo · repaso visual · descanso cognitivo',o:'Mantener >15/20'}
+        ].map(x=>`<div style="padding:8px 0;border-bottom:1px solid var(--border)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px"><div style="font-size:12px;font-weight:600;color:var(--text)">${x.p}</div><div style="font-size:11px;color:var(--accent);font-weight:600">${x.o}</div></div><div style="font-size:12px;color:var(--text2)">${x.t}</div></div>`).join('')}
+      <div style="height:2px"></div>
+    </div>
+    <div style="height:6px"></div>`;
+}
+
+/* ── TEMARIO ─────────────────────────────────────── */
+function renderTemario(){
+  const el=document.getElementById('tab-temario');
+  const themes=S.themes();
+  const GC={ORO:'gold',PLATA:'silver',BRONCE:'bronze'};
+  const GI={ORO:'⭐',PLATA:'🥈',BRONCE:'🥉'};
+  const CL=['','C1 Muy fácil','C2 Normal','C3 Moderado','C4 Denso ⚠'];
+  const TEMAS=getTemas();
+  let filt=temFilter==='todos'?TEMAS:TEMAS.filter(t=>t.grupo===temFilter.toUpperCase());
+  const done=filt.filter(t=>themes[t.id]==='done').length;
+
+  const tHtml=filt.map(t=>{
+    const st=themes[t.id]||'pending';
+    const SD={pending:{icon:'⬜',label:'Pendiente',cls:'bg-muted'},active:{icon:'🔄',label:'En curso',cls:'bg-blue'},done:{icon:'✅',label:'Completado',cls:'bg-accent'}};
+    const s=SD[st]||SD.pending;
+    const NS={pending:'active',active:'done',done:'pending'};
+    const ratio=(t.pag/t.preg).toFixed(1);
+    return`<div class="tema-card" id="tc-${t.id}">
+      <div class="tema-head" onclick="toggleTema(${t.id})">
+        <div class="tema-num">T${String(t.id).padStart(2,'0')}</div>
+        <div class="tema-main">
+          <div class="tema-name">${t.t}${t.propio?' ⭐':''}</div>
+          <div class="tema-badges">
+            <span class="badge bg-${GC[t.grupo]||'muted'}">${GI[t.grupo]||''} ${t.grupo}</span>
+            <span class="badge bg-muted">${CL[t.comp]}</span>
+            <span class="badge ${s.cls}">${s.icon} ${s.label}</span>
+          </div>
+        </div>
+        <div class="tema-chevron">›</div>
+      </div>
+      <div class="tema-body">
+        <div class="pag-edit-row">
+          <label>📄 Páginas:</label>
+          <input type="number" min="1" max="999" value="${t.pag}" id="pag-${t.id}" onchange="savePag(${t.id})">
+          <div class="ratio-display" id="ratio-${t.id}">ratio: <b>${ratio}</b> pág/preg</div>
+        </div>
+        <div class="tema-stats">
+          <div class="stat">❓ <b>${t.preg}</b> preg.</div>
+          <div class="stat">📅 <b>${t.dias}</b> días</div>
+          <div class="stat">🧩 <b>C${t.comp}</b> ${t.compNom}</div>
+          <div class="stat">📁 F<b>${t.fase}</b></div>
+        </div>
+        <div class="tema-info-row">
+          <div class="tema-info-label">📌 Normativa clave</div>
+          <div class="tema-info-val">${t.norm}</div>
+        </div>
+        <div class="tema-info-row">
+          <div class="tema-info-label">🧠 Estrategia</div>
+          <div class="tema-info-val">${t.estrat}</div>
+        </div>
+        <button class="btn btn-outline btn-sm" style="width:100%;justify-content:center;margin-top:4px" onclick="cycleStatus(${t.id},'${NS[st]}',event)">${s.icon} ${s.label} → cambiar estado</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  el.innerHTML=`
+    <div class="filter-bar">
+      ${['todos','oro','plata','bronce'].map(f=>`<button class="fbtn${temFilter===f?' active':''}" onclick="setFilter('${f}')">${f.charAt(0).toUpperCase()+f.slice(1)}</button>`).join('')}
+    </div>
+    <div style="padding:0 13px 6px;display:flex;gap:14px">
+      <div class="stat">📚 <b>${filt.length}</b> temas</div>
+      <div class="stat">📄 <b>${filt.reduce((a,t)=>a+t.pag,0)}</b> pág.</div>
+      <div class="stat">❓ <b>${filt.reduce((a,t)=>a+t.preg,0)}</b> preg.</div>
+      <div class="stat">✅ <b>${done}/${filt.length}</b></div>
+    </div>
+    <div class="div"></div><div style="height:6px"></div>
+    ${tHtml}<div style="height:4px"></div>`;
+}
+
+function savePag(id){
+  const inp=document.getElementById('pag-'+id);if(!inp)return;
+  const val=parseInt(inp.value);if(!val||val<1)return;
+  const pg=S.get('paginas')||{};pg[id]=val;S.set('paginas',pg);
+  const t=getTemas().find(x=>x.id===id);
+  if(t){const r=document.getElementById('ratio-'+id);if(r)r.innerHTML=`ratio: <b>${(val/t.preg).toFixed(1)}</b> pág/preg`;}
+  showNotif(`T${id}: ${val} pág · ratio actualizado`);
+}
+function setFilter(f){temFilter=f;renderTemario();}
+function toggleTema(id){const c=document.getElementById('tc-'+id);if(c)c.classList.toggle('expanded');}
+function cycleStatus(id,next,e){
+  e.stopPropagation();const themes=S.themes();themes[id]=next;S.set('themes',themes);
+  renderTemario();
+  setTimeout(()=>{const c=document.getElementById('tc-'+id);if(c)c.classList.add('expanded');},40);
+  const L={pending:'⬜ Pendiente',active:'🔄 En curso',done:'✅ Completado'};
+  showNotif(`T${id} → ${L[next]||next}`);
+}
+
+/* ── REGLAS ─────────────────────────────────────── */
+function renderReglas(){
+  const el=document.getElementById('tab-reglas');
+  el.innerHTML=`
+    <div class="sec-title">10 REGLAS DE ORO</div>
+    <div class="card">
+      ${REGLAS.map(r=>`<div class="regla-item"><div class="regla-num">${r.n}</div><div class="regla-content"><div class="regla-title">${r.t}</div><div class="regla-desc">${r.d}</div></div></div>`).join('')}
+    </div>
+    <div class="sec-title">PROTOCOLO DE REPETICIÓN ESPACIADA</div>
+    <div style="padding:0 13px">
+      <div class="card card-accent" style="margin:0 0 8px">
+        <div style="font-size:12px;color:var(--accent);font-weight:600;margin-bottom:3px">★ R5 BISEMANAL — La clave del plan</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.5">Cada 2 semanas: mini test 15-20 preg. de TODO lo estudiado. Sin R5 llegas con el 40% olvidado. Con R5, con el 80-85% consolidado. La diferencia en nota es de 15-20 puntos.</div>
+      </div>
+      ${REPASO.map(r=>`<div class="repaso-item"><div class="repaso-key">${r.k}</div><div><div class="repaso-when">${r.when}</div><div class="repaso-what">${r.what}</div></div></div>`).join('')}
+    </div>
+    <div class="sec-title">TÉCNICAS POR BLOQUE TEMÁTICO</div>
+    <div class="card">
+      ${[{b:'🏛️ Constitucional · T5→T6→T7',tc:'Diagrama flujo + Anki plazos',co:'T5: esquema jerárquico · T6: tabla órganos · T7 C4: diagrama PAC + plazos exactos'},
+         {b:'👥 Social · T8→T9→T14',tc:'Tablas protocolos + Casos prácticos',co:'5 niveles VioGén · tabla acoso vs razón de sexo · 5 supuestos MENAS'},
+         {b:'⚖️ Penal-Procesal · T11→T12→T13',tc:'Tabla delito/art./pena + Diagrama',co:'T11: delito→artículo→pena→agravantes · T12: proceso penal · T13: habeas corpus'},
+         {b:'🎖️ Interno GC · T23→T24→T25',tc:'Fichas propias + Anki disciplinario',co:'T23: tabla infracción→sanción→prescripción · T24: plazos · T25: mapa conceptual'},
+         {b:'🌍 DDHH/Europa · T1→T2→T3→T4',tc:'Cronología + Tablas comparativas',co:'T1: 7 instrumentos · T2: actos UE · T3: FRONTEX · T4: procedimientos'},
+         {b:'🔫 Armas T16 ⭐ · resumen propio',tc:'Tabla triple comparativa',co:'10 días con resumen (50 pág) · TABLA: categorías/licencias/transporte · Anki'},
+         {b:'🚗 Organizativo · T20→T21→T22',tc:'Tablas visuales rápidas',co:'2+2+1 días (C2/C1) · muy visuales · recuperar ritmo tras temas C4'}
+        ].map(x=>`<div style="padding:9px 0;border-bottom:1px solid var(--border)"><div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px">${x.b}</div><div style="font-size:12px;color:var(--gold);margin-bottom:2px">🧠 ${x.tc}</div><div style="font-size:11px;color:var(--text2);line-height:1.4">${x.co}</div></div>`).join('')}
+      <div style="height:2px"></div>
+    </div>
+    <div class="sec-title">DATOS DEL EXAMEN</div>
+    <div class="card" style="text-align:center">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+        <div style="padding:10px;background:#e8f5eb;border-radius:8px;border:1px solid var(--border)"><div style="font-family:var(--fh);font-size:28px;font-weight:700;color:var(--text)">100</div><div style="font-size:11px;color:var(--text3)">preg. conocimientos</div><div style="font-size:11px;color:var(--text2)">90 minutos</div></div>
+        <div style="padding:10px;background:#e8f5eb;border-radius:8px;border:1px solid var(--border)"><div style="font-family:var(--fh);font-size:28px;font-weight:700;color:var(--blue)">20</div><div style="font-size:11px;color:var(--text3)">preg. inglés B1-B2</div><div style="font-size:11px;color:var(--text2)">30 minutos</div></div>
+      </div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.7"><span style="color:var(--accent);font-weight:600">BOGC Núm. 51 · 24 junio 2025</span><br>25 temas · 584 pág. Prefortia · 105 preg. reales 2025<br><span style="color:var(--text3)">223 días · 780 horas totales</span></div>
+    </div>
+    <div style="height:8px"></div>`;
+}
+
+/* ── SETTINGS ─────────────────────────────────────── */
+function openSettings(){
+  const cfg=S.cfg();
+  document.getElementById('cfg-start').value=cfg.startDate||'2026-09-14';
+  document.getElementById('cfg-exam').value=cfg.examDate||'2027-06-01';
+  document.getElementById('settings-overlay').classList.add('open');
+}
+function closeSettings(e){
+  if(!e||e.target===document.getElementById('settings-overlay'))
+    document.getElementById('settings-overlay').classList.remove('open');
+}
+function saveSettings(){
+  const s=document.getElementById('cfg-start').value;const ex=document.getElementById('cfg-exam').value;
+  if(!s||!ex){showNotif('⚠ Introduce ambas fechas');return;}
+  S.set('cfg',{startDate:s,examDate:ex});
+  document.getElementById('settings-overlay').classList.remove('open');
+  RENDERS[currentTab]();showNotif('✅ Configuración guardada');
+}
+function resetData(){
+  if(!confirm('¿Borrar todos los datos? No se puede deshacer.'))return;
+  ['cfg','themes','cps','sims','paginas'].forEach(k=>localStorage.removeItem('gc_'+k));
+  document.getElementById('settings-overlay').classList.remove('open');
+  nav('hoy');showNotif('🗑️ Datos borrados');
+}
+
+/* ── NOTIF ─────────────────────────────────────────── */
+let nT=null;
+function showNotif(msg){
+  const ex=document.querySelector('.notif');if(ex)ex.remove();
+  if(nT)clearTimeout(nT);
+  const el=document.createElement('div');el.className='notif';el.textContent=msg;
+  document.body.appendChild(el);nT=setTimeout(()=>el.remove(),2200);
+}
+
+/* ── PWA ─────────────────────────────────────────── */
+(function(){
+  const ico=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="%23186b30" rx="80"/><text x="256" y="370" font-size="280" text-anchor="middle" fill="%23ffffff">⚖</text></svg>`;
+  try{
+    const m={name:'Sargento GC · Plan de Estudio',short_name:'Sargento GC',start_url:'./',display:'standalone',orientation:'portrait',background_color:'#eef7f0',theme_color:'#186b30',icons:[{src:'data:image/svg+xml,'+ico,sizes:'512x512',type:'image/svg+xml',purpose:'any maskable'}]};
+    const b=new Blob([JSON.stringify(m)],{type:'application/manifest+json'});
+    const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(b);document.head.appendChild(l);
+  }catch(e){}
+  const a=document.createElement('link');a.rel='apple-touch-icon';a.href='data:image/svg+xml,'+ico;document.head.appendChild(a);
+  if('serviceWorker' in navigator){
+    const sw=`const C='gc-v2';self.addEventListener('install',e=>{self.skipWaiting();});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim();});self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok&&res.type==='basic'){const c=res.clone();caches.open(C).then(ca=>ca.put(e.request,c));}return res;}).catch(()=>caches.match('/'))));});`;
+    try{navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'application/javascript'}))).catch(()=>{});}catch(e){}
+  }
+})();
+
+document.addEventListener('keydown',e=>{
+  const tag=document.activeElement?.tagName;
+  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
+  const m={'1':'hoy','2':'plan','3':'progreso','4':'temario','5':'reglas'};
+  if(m[e.key])nav(m[e.key]);
+});
+renderHoy();
+</script>
+</body>
+</html>
