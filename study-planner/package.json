@@ -5,9 +5,11 @@
   "main": "planner.js",
   "type": "commonjs",
   "scripts": {
-    "start": "node planner.js"
+    "start": "node planner.js",
+    "web": "node server.js"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.36.0"
+    "@anthropic-ai/sdk": "^0.36.0",
+    "express": "^5.2.1"
   }
 }
