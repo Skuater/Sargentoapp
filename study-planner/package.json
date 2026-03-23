@@ -1,0 +1,15 @@
+{
+  "name": "study-planner",
+  "version": "1.0.0",
+  "description": "Generador de calendarios de estudio personalizados con IA (curva del olvido + ratio de preguntas)",
+  "main": "planner.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node planner.js",
+    "web": "node server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.36.0",
+    "express": "^5.2.1"
+  }
+}
